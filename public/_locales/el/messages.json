@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — δημιουργία και σάρωση QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Κομψή δημιουργία και σάρωση κωδικών QR: κουκκίδες, γωνίες, λογότυπο, φόντο, πλαίσια. Αναδυόμενο, πλευρικό πλαίσιο, σελίδα.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

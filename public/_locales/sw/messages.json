@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — kiunda na kichanganuzi QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Kiunda na kichanganuzi maridadi cha msimbo wa QR: vitone, pembe, nembo, mandharinyuma, fremu. Dirisha ibukizi, kidirisha na ukurasa.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — generator i skaner QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stylowy generator i skaner kodów QR: kropki, narożniki, logo, tła, ramki. Okienko, panel boczny i pełna strona.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

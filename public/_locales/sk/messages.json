@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — generátor a čítačka QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Štýlový generátor a čítačka QR kódov: body, rohy, logo, pozadia, rámiky. Vyskakovacie okno, bočný panel aj celá stránka.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

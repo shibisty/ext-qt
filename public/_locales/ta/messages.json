@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR உருவாக்கி & ஸ்கேனர்",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "ஸ்டைலான QR குறியீடு உருவாக்கி & ஸ்கேனர்: புள்ளிகள், மூலைகள், லோகோ, பின்னணி, சட்டகம். பாப்-அப், பக்கப் பேனல், முழுப் பக்கம்.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

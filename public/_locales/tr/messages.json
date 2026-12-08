@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR oluşturucu ve tarayıcı",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Şık QR kodu oluşturucu ve tarayıcı: noktalar, köşeler, logo, arka planlar, çerçeveler. Açılır pencere, yan panel ve sayfa.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

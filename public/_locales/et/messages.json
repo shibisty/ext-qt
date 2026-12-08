@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR-generaator ja -skanner",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stiilne QR-koodide looja ja skanner: punktid, nurgad, logo, taustad, raamid. Hüpikaken, külgpaneel ja terve leht.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

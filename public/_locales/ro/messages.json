@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — generator și scaner QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Generator și scaner de coduri QR cu stil: puncte, colțuri, logo, fundaluri, rame. Pop-up, panou lateral și pagină întreagă.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,7 +1,7 @@
 /* App state shape, defaults, presets and small object-path helpers (no DOM access). */
 import type { Fill, QRStyle } from '../lib/qr-render';
 import type { EccLevel } from '../lib/qr-encode';
-import type { Lang } from '../lib/i18n';
+import type { Locale } from '../lib/locales';
 
 export type Theme = 'auto' | 'light' | 'dark';
 export type Tab = 'gen' | 'scan';
@@ -22,10 +22,30 @@ export interface ScanState {
   history: HistoryItem[];
   cam: string;
 }
+/** Accessibility preferences; applied as attributes on <html> by app/a11y.ts. */
+export interface A11y {
+  /** text scale factor: 1, 1.15, 1.3 or 1.5 */
+  text: number;
+  contrast: boolean;
+  /** true = reduce motion (no transitions, instant scrolling) */
+  motion: boolean;
+  /** easy-to-read font */
+  font: boolean;
+  /** thick, always-visible focus outline */
+  focus: boolean;
+  /** larger click/touch targets */
+  targets: boolean;
+}
+export const TEXT_SCALES = [1, 1.15, 1.3, 1.5] as const;
+
+/** 'auto' follows the browser language. */
+export type LangChoice = Locale | 'auto';
+
 export interface AppState {
   tab: Tab;
   theme: Theme;
-  lang: Lang;
+  lang: LangChoice;
+  a11y: A11y;
   text: string;
   ecl: EccLevel;
   outSize: number;
@@ -41,9 +61,22 @@ export const HISTORY_LIMIT = 25;
 export const fill = (o: Partial<FullFill>): FullFill =>
   Object.assign({ type: 'solid', color: '#000000', c1: '#7c5cd6', c2: '#22d3ee', angle: 45, grad: 'linear', img: '' } satisfies FullFill, o);
 
-export function createDefault(lang: Lang = 'en'): AppState {
+/** Accessibility defaults follow the OS (prefers-reduced-motion, prefers-contrast) when it can be queried. */
+export function defaultA11y(matches: (query: string) => boolean = systemMatches): A11y {
   return {
-    tab: 'gen', theme: 'auto', lang,
+    text: 1,
+    contrast: matches('(prefers-contrast: more)') || matches('(forced-colors: active)'),
+    motion: matches('(prefers-reduced-motion: reduce)'),
+    font: false, focus: false, targets: false,
+  };
+}
+function systemMatches(query: string): boolean {
+  return typeof matchMedia === 'function' && matchMedia(query).matches;
+}
+
+export function createDefault(lang: LangChoice = 'auto', a11y: A11y = defaultA11y()): AppState {
+  return {
+    tab: 'gen', theme: 'auto', lang, a11y,
     text: 'https://example.com', ecl: 'M', outSize: 1024,
     style: {
       pattern: 'rounded', gap: 0, outer: 'rounded', inner: 'square', quiet: 2,
@@ -55,15 +88,16 @@ export function createDefault(lang: Lang = 'en'): AppState {
   };
 }
 
-export const PRESETS: readonly { n: string; s: StylePatch }[] = [
-  { n: 'Classic', s: { pattern: 'square', outer: 'square', inner: 'square' } },
-  { n: 'Soft', s: { pattern: 'rounded', outer: 'rounded', inner: 'rounded' } },
-  { n: 'Lilac', s: { pattern: 'dots', gap: 0.08, outer: 'rounded', inner: 'square', data: fill({ color: '#a48ad8' }), bg: fill({ color: '#eeeeee' }) } },
-  { n: 'Sunset', s: { pattern: 'rounded', outer: 'leaf', inner: 'leaf', data: fill({ type: 'gradient', c1: '#f97316', c2: '#db2777', angle: 45 }) } },
-  { n: 'Scan me', s: { pattern: 'dots', gap: 0.12, outer: 'circle', inner: 'dot', data: fill({ color: '#444444' }), cOuter: fill({ color: '#c0392b' }), cInner: fill({ color: '#c0392b' }), frame: { style: 'bubble', color: '#c0392b', text: 'SCAN ME', textColor: '#ffffff', width: 1.4 } } },
-  { n: 'Ocean', s: { pattern: 'classy', outer: 'leaf', inner: 'diamond', data: fill({ type: 'gradient', c1: '#0ea5e9', c2: '#1e3a8a', angle: 90 }), frame: { style: 'bottom', color: '#1e3a8a', text: 'Download App', textColor: '#ffffff', width: 1.2 } } },
-  { n: 'Bars', s: { pattern: 'vbars', outer: 'rsm', inner: 'square', data: fill({ color: '#111111' }) } },
-  { n: 'Neon', s: { pattern: 'rounded', outer: 'rounded', inner: 'rounded', data: fill({ type: 'gradient', c1: '#22d3ee', c2: '#a855f7', angle: 45 }), bg: fill({ color: '#0f172a' }) } },
+/** `id` doubles as the i18n key suffix (`preset_<id>`). */
+export const PRESETS: readonly { id: string; s: StylePatch }[] = [
+  { id: 'classic', s: { pattern: 'square', outer: 'square', inner: 'square' } },
+  { id: 'soft', s: { pattern: 'rounded', outer: 'rounded', inner: 'rounded' } },
+  { id: 'lilac', s: { pattern: 'dots', gap: 0.08, outer: 'rounded', inner: 'square', data: fill({ color: '#a48ad8' }), bg: fill({ color: '#eeeeee' }) } },
+  { id: 'sunset', s: { pattern: 'rounded', outer: 'leaf', inner: 'leaf', data: fill({ type: 'gradient', c1: '#f97316', c2: '#db2777', angle: 45 }) } },
+  { id: 'scanme', s: { pattern: 'dots', gap: 0.12, outer: 'circle', inner: 'dot', data: fill({ color: '#444444' }), cOuter: fill({ color: '#c0392b' }), cInner: fill({ color: '#c0392b' }), frame: { style: 'bubble', color: '#c0392b', text: 'SCAN ME', textColor: '#ffffff', width: 1.4 } } },
+  { id: 'ocean', s: { pattern: 'classy', outer: 'leaf', inner: 'diamond', data: fill({ type: 'gradient', c1: '#0ea5e9', c2: '#1e3a8a', angle: 90 }), frame: { style: 'bottom', color: '#1e3a8a', text: 'Download App', textColor: '#ffffff', width: 1.2 } } },
+  { id: 'bars', s: { pattern: 'vbars', outer: 'rsm', inner: 'square', data: fill({ color: '#111111' }) } },
+  { id: 'neon', s: { pattern: 'rounded', outer: 'rounded', inner: 'rounded', data: fill({ type: 'gradient', c1: '#22d3ee', c2: '#a855f7', angle: 45 }), bg: fill({ color: '#0f172a' }) } },
 ];
 
 /** Apply a preset on top of the default style, keeping the user's logo and margin. */

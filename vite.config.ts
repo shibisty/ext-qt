@@ -28,9 +28,16 @@ export default defineConfig(({ mode }) => {
           popup: resolve(src, 'popup.html'),
           sidebar: resolve(src, 'sidebar.html'),
           page: resolve(src, 'page.html'),
+          // no imports, so it is emitted as one standalone file (a classic service worker / event page script)
+          background: resolve(src, 'background.ts'),
         },
         // no content hashes: extension files are versioned by the manifest, stable names keep store diffs readable
-        output: { entryFileNames: 'assets/[name].js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' },
+        output: {
+          entryFileNames: 'assets/[name].js',
+          // each UI language is its own lazily loaded chunk: assets/locales/<code>.js
+          chunkFileNames: chunk => (chunk.facadeModuleId?.includes('/src/locales/') ? 'assets/locales/[name].js' : 'assets/[name].js'),
+          assetFileNames: 'assets/[name][extname]',
+        },
       },
     },
     plugins: [extensionPlugin({ root, target })],

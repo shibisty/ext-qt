@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — 二维码生成与扫描",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "时尚的二维码生成与扫描工具：自定义码点、定位角、徽标、背景和相框。支持弹出窗口、侧边栏和完整页面。",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

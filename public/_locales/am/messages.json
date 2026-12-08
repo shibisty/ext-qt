@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR ፈጣሪ እና ቃኚ",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "ውብ የQR ኮድ ፈጣሪ እና ቃኚ፦ ነጥቦች፣ ማዕዘኖች፣ አርማ፣ ዳራዎች፣ ፍሬሞች። ብቅ-ባይ፣ የጎን ፓነል እና ሙሉ ገጽ።",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

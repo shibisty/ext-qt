@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR জেনারেটর ও স্ক্যানার",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "স্টাইলিশ QR কোড জেনারেটর ও স্ক্যানার: বিন্দু, কোণ, লোগো, পটভূমি, ফ্রেম। পপ-আপ, সাইড প্যানেল ও পুরো পেজ।",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — ساخت و اسکن QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "ساخت و اسکن کد QR با ظاهر دلخواه: نقطه‌ها، گوشه‌ها، نشان‌واره، پس‌زمینه و قاب. پنجره بازشو، پنل کناری و صفحه کامل.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR generatorius ir skaitytuvas",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stilingas QR kodų generatorius ir skaitytuvas: taškai, kampai, logotipas, fonai, rėmeliai. Langas, šoninis skydelis, puslapis.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

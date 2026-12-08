@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR-kód-készítő és -olvasó",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stílusos QR-kód-készítő és -olvasó: pontok, sarkok, logó, háttér, keret. Felugró ablak, oldalsáv és teljes oldal.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR generator at scanner",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Magandang QR code generator at scanner: tuldok, sulok, logo, background, frame. Popup, side panel at buong page.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

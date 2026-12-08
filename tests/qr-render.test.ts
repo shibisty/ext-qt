@@ -76,7 +76,7 @@ describe('render', () => {
   it('renders every preset', () => {
     for (const p of PRESETS) {
       const s = applyPreset(base(), p.s);
-      expect(render(qr, s).svg, p.n).not.toContain('NaN');
+      expect(render(qr, s).svg, p.id).not.toContain('NaN');
     }
   });
 });

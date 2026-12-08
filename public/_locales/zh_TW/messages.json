@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR 碼產生與掃描",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "時尚的 QR 碼產生與掃描工具：自訂碼點、定位角、標誌、背景與外框。支援彈出式視窗、側邊面板和完整頁面。",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

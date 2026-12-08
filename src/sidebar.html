@@ -3,33 +3,34 @@
 <link rel="stylesheet" href="css/app.css"></head>
 <body data-view="sidebar">
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm9-2h2v2h-2zm4 0h3v2h-3zm-4 4h3v2h-3zm5 1h2v2h-2z"/></svg><span>QR Studio</span></div>
-  <nav class="tabs"><button data-tab="gen" data-i18n="tabGen"></button><button data-tab="scan" data-i18n="tabScan"></button></nav>
+  <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm9-2h2v2h-2zm4 0h3v2h-3zm-4 4h3v2h-3zm5 1h2v2h-2z"/></svg><span>QR Studio</span></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabBtnGen" aria-controls="tab-gen" data-tab="gen" data-i18n="tabGen"></button><button type="button" role="tab" id="tabBtnScan" aria-controls="tab-scan" data-tab="scan" data-i18n="tabScan"></button></div>
   <div class="tools">
-    <span class="views">
-      <button class="ib" data-goto="popup" data-i18n-title="viewPopup"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><rect x="11" y="7" width="7" height="6" rx="1"/></svg></button>
-      <button class="ib" data-goto="sidebar" data-i18n-title="viewSidebar"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg></button>
-      <button class="ib" data-goto="page" data-i18n-title="viewPage"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17"/></svg></button>
+    <span class="views" role="group" data-i18n-aria="view">
+      <button type="button" class="ib" data-goto="popup" data-i18n-title="viewPopup" data-i18n-aria="viewPopup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><rect x="11" y="7" width="7" height="6" rx="1"/></svg></button>
+      <button type="button" class="ib" data-goto="sidebar" data-i18n-title="viewSidebar" data-i18n-aria="viewSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg></button>
+      <button type="button" class="ib" data-goto="page" data-i18n-title="viewPage" data-i18n-aria="viewPage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17"/></svg></button>
     </span>
-    <button class="ib" id="btnTheme">◐</button>
-    <button class="ib" id="btnLang">EN</button>
+    <button type="button" class="ib" id="btnTheme">◐</button>
+    <button type="button" class="ib" id="btnLang">EN</button>
+    <button type="button" class="ib" id="btnA11y" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 10.2L21.9 10.6L21.9 13.4L19.4 13.8L18.5 15.9L20.0 18.0L18.0 20.0L15.9 18.5L13.8 19.4L13.4 21.9L10.6 21.9L10.2 19.4L8.1 18.5L6.0 20.0L4.0 18.0L5.5 15.9L4.6 13.8L2.1 13.4L2.1 10.6L4.6 10.2L5.5 8.1L4.0 6.0L6.0 4.0L8.1 5.5L10.2 4.6L10.6 2.1L13.4 2.1L13.8 4.6L15.9 5.5L18.0 4.0L20.0 6.0L18.5 8.1Z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </header>
 <main>
-<section class="pane" id="tab-gen"><div class="gen-layout">
+<section class="pane" id="tab-gen" role="tabpanel" aria-labelledby="tabBtnGen"><div class="gen-layout">
   <div class="preview-col">
-    <div class="preview" id="preview"></div>
-    <div class="meta" id="meta"></div>
+    <div class="preview" id="preview" role="img"></div>
+    <div class="meta" id="meta" aria-live="polite"></div>
     <div class="actions">
       <button class="btn pri" id="dlPng" data-i18n="dlPng"></button>
       <button class="btn" id="dlSvg" data-i18n="dlSvg"></button>
       <button class="btn" id="cpImg" data-i18n="copyImg"></button>
-      <select id="outSize" data-bind="outSize" data-num><option>512</option><option>1024</option><option>2048</option><option>4096</option></select>
+      <select id="outSize" data-bind="outSize" data-num data-i18n-aria="outSize" data-i18n-title="outSize"><option>512</option><option>1024</option><option>2048</option><option>4096</option></select>
     </div>
   </div>
   <div class="controls-col">
     <div class="card2" style="margin:0">
-      <label class="f"><span data-i18n="content"></span><textarea id="text" data-bind="text" data-i18n-ph="contentPh" spellcheck="false"></textarea></label>
+      <label class="f"><span data-i18n="content"></span><textarea id="text" dir="auto" data-bind="text" data-i18n-ph="contentPh" spellcheck="false"></textarea></label>
       <div class="row" style="margin-top:6px"><button class="btn" id="useTab" data-i18n="useTab"></button></div>
     </div>
     <details class="card" open><summary data-i18n="presets"></summary><div class="body"><div class="grid presets" id="presets"></div></div></details>
@@ -45,14 +46,14 @@
       <div class="lbl"><span data-i18n="cInnerFill"></span><div data-fill="style.cInner" data-types="inherit,solid,gradient,image"></div></div>
     </div></details>
     <details class="card"><summary data-i18n="secLogo"></summary><div class="body">
-      <div class="row"><label class="btn"><span data-i18n="logoUpload"></span><input type="file" accept="image/*" hidden data-file="style.logo.img"></label>
+      <div class="row"><label class="btn"><span data-i18n="logoUpload"></span><input type="file" accept="image/*" class="vh" data-file="style.logo.img"></label>
         <img class="thumb" data-src="style.logo.img"><button class="btn ghost" data-clear="style.logo.img" data-showif="style.logo.img=*" data-i18n="logoRemove"></button></div>
       <div class="body" style="padding:0" data-showif="style.logo.img=*">
         <label class="f"><span data-i18n="logoSize"></span><input type="range" min="0.1" max="0.32" step="0.01" data-bind="style.logo.size"></label>
         <label class="f"><span data-i18n="logoMargin"></span><input type="range" min="0" max="2" step="0.1" data-bind="style.logo.margin"></label>
         <label class="f"><span data-i18n="logoShape"></span><select data-bind="style.logo.shape"><option value="square" data-i18n="shape_square"></option><option value="rounded" data-i18n="shape_rounded"></option><option value="circle" data-i18n="shape_circle"></option></select></label>
         <label class="chk"><input type="checkbox" data-bind="style.logo.clear"><span data-i18n="logoClear"></span></label>
-        <div class="row"><label class="chk"><input type="checkbox" data-bind="style.logo.back"><span data-i18n="logoBack"></span></label><input type="color" data-bind="style.logo.backColor"></div>
+        <div class="row"><label class="chk"><input type="checkbox" data-bind="style.logo.back"><span data-i18n="logoBack"></span></label><input type="color" data-bind="style.logo.backColor" data-i18n-aria="logoBackColor" data-i18n-title="logoBackColor"></div>
         <div class="hint" data-i18n="eclHint"></div>
       </div>
     </div></details>
@@ -63,15 +64,15 @@
     <details class="card"><summary data-i18n="secFrame"></summary><div class="body">
       <select data-bind="style.frame.style"><option value="none" data-i18n="frame_none"></option><option value="border" data-i18n="frame_border"></option><option value="rounded" data-i18n="frame_rounded"></option><option value="bottom" data-i18n="frame_bottom"></option><option value="top" data-i18n="frame_top"></option><option value="bubble" data-i18n="frame_bubble"></option></select>
       <div class="body" style="padding:0" data-showif="style.frame.style=border|rounded|bottom|top|bubble">
-        <div class="row"><span class="lbl" data-i18n="frameColor"></span><input type="color" data-bind="style.frame.color"></div>
+        <div class="row"><span class="lbl" data-i18n="frameColor"></span><input type="color" data-bind="style.frame.color" data-i18n-aria="frameColor"></div>
         <label class="f"><span data-i18n="frameWidth"></span><input type="range" min="0.5" max="4" step="0.1" data-bind="style.frame.width"></label>
       </div>
       <div class="body" style="padding:0" data-showif="style.frame.style=bottom|top|bubble">
         <label class="f"><span data-i18n="frameText"></span><input type="text" data-bind="style.frame.text" maxlength="40"></label>
-        <div class="row"><span class="lbl" data-i18n="frameTextColor"></span><input type="color" data-bind="style.frame.textColor"></div>
+        <div class="row"><span class="lbl" data-i18n="frameTextColor"></span><input type="color" data-bind="style.frame.textColor" data-i18n-aria="frameTextColor"></div>
       </div>
       <div class="lbl"><span data-i18n="customFrame"></span>
-        <div class="row"><label class="btn"><span data-i18n="upload"></span><input type="file" accept="image/*" hidden data-file="style.frame.customImg"></label><img class="thumb" data-src="style.frame.customImg"><button class="btn ghost" data-clear="style.frame.customImg">✕</button></div></div>
+        <div class="row"><label class="btn"><span data-i18n="upload"></span><input type="file" accept="image/*" class="vh" data-file="style.frame.customImg"></label><img class="thumb" data-src="style.frame.customImg"><button type="button" class="btn ghost" data-clear="style.frame.customImg" data-i18n-aria="remove" data-i18n-title="remove">✕</button></div></div>
       <label class="f" data-showif="style.frame.customImg=*"><span data-i18n="customPad"></span><input type="range" min="0" max="10" step="0.5" data-bind="style.frame.customPad"></label>
     </div></details>
     <details class="card"><summary data-i18n="secAdv"></summary><div class="body">
@@ -81,21 +82,39 @@
   </div>
 </div></section>
 
-<section class="pane" id="tab-scan">
+<section class="pane" id="tab-scan" role="tabpanel" aria-labelledby="tabBtnScan">
   <div class="scanbar">
     <button class="btn pri" id="camBtn" data-i18n="scanCamera"></button>
-    <label class="btn"><span data-i18n="scanImage"></span><input type="file" accept="image/*" id="imgFile" hidden></label>
+    <label class="btn"><span data-i18n="scanImage"></span><input type="file" accept="image/*" id="imgFile" class="vh"></label>
     <button class="btn" id="tabBtn" data-i18n="scanTab"></button>
   </div>
   <div class="cambox" id="camBox" hidden><video id="video" playsinline muted></video><div class="aim"></div></div>
-  <div class="row" id="camRow" hidden style="margin-top:6px"><select id="camSel" style="flex:1"></select><button class="btn" id="camStop" data-i18n="scanStop"></button></div>
-  <div class="drop" id="drop" data-i18n="scanDrop"></div>
-  <div id="scanMsg"></div>
-  <div id="scanRes"></div>
+  <div class="row" id="camRow" hidden style="margin-top:6px"><select id="camSel" style="flex:1" data-i18n-aria="camSelect"></select><button class="btn" id="camStop" data-i18n="scanStop"></button></div>
+  <div class="drop" id="drop" role="button" tabindex="0" data-i18n="scanDrop"></div>
+  <div id="scanMsg" role="status" aria-live="polite"></div>
+  <div id="scanRes" aria-live="polite"></div>
   <div id="scanHist"></div>
 </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlgSettings" class="dlg" aria-labelledby="dlgTitle">
+<form method="dialog">
+  <div class="dlg-head"><h2 id="dlgTitle"></h2><button class="ib" value="close" data-i18n-aria="close" data-i18n-title="close">✕</button></div>
+  <p class="hint" id="dlgIntro" data-i18n="welcomeText" hidden></p>
+  <label class="f"><span data-i18n="lang"></span><select id="langSel"></select></label>
+  <label class="f"><span data-i18n="theme"></span><select data-bind="theme"><option value="auto" data-i18n="theme_auto"></option><option value="light" data-i18n="theme_light"></option><option value="dark" data-i18n="theme_dark"></option></select></label>
+  <fieldset class="a11y-set"><legend data-i18n="a11y"></legend>
+    <label class="f"><span data-i18n="a11yText"></span><select data-bind="a11y.text" data-num><option value="1">100%</option><option value="1.15">115%</option><option value="1.3">130%</option><option value="1.5">150%</option></select></label>
+    <label class="chk"><input type="checkbox" data-bind="a11y.contrast"><span data-i18n="a11yContrast"></span></label>
+    <label class="chk"><input type="checkbox" data-bind="a11y.motion"><span data-i18n="a11yMotion"></span></label>
+    <label class="chk"><input type="checkbox" data-bind="a11y.font"><span data-i18n="a11yFont"></span></label>
+    <label class="chk"><input type="checkbox" data-bind="a11y.focus"><span data-i18n="a11yFocus"></span></label>
+    <label class="chk"><input type="checkbox" data-bind="a11y.targets"><span data-i18n="a11yTargets"></span></label>
+  </fieldset>
+  <div class="dlg-foot"><button type="button" class="btn" id="dlgTour" data-i18n="tourStart"></button><button class="btn pri" value="done" id="dlgDone" data-i18n="done"></button></div>
+</form>
+</dialog>
 
 <script type="module" src="./app/main.ts"></script>
 </body></html>

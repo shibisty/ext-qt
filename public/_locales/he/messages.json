@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — יצירה וסריקה של QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "מחולל וסורק קודי QR מעוצבים: נקודות, פינות, לוגו, רקעים ומסגרות. חלון קופץ, חלונית צד ועמוד מלא.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

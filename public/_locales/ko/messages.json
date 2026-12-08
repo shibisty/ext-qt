@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR 생성기 및 스캐너",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "세련된 QR 코드 생성 및 스캔: 점, 모서리, 로고, 배경, 프레임을 자유롭게. 팝업, 측면 패널, 전체 페이지 지원.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

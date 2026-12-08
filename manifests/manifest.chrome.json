@@ -10,5 +10,8 @@
     "activeTab",
     "tabs",
     "clipboardWrite"
-  ]
+  ],
+  "background": {
+    "service_worker": "assets/background.js"
+  }
 }

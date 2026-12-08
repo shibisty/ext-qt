@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — tạo và quét mã QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Tạo và quét mã QR thật đẹp: tùy chỉnh chấm, góc, logo, nền, khung. Dùng trong cửa sổ bật lên, bảng bên hoặc toàn trang.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

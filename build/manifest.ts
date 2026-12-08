@@ -21,7 +21,7 @@ export function loadManifest(root: string, target: Target): Manifest {
   return mergeManifest(base, specific);
 }
 
-/** Every file path the manifest points at (icons and HTML pages), for existence checks. */
+/** Every file path the manifest points at (icons, pages, background script, default locale), for existence checks. */
 export function referencedFiles(m: Manifest): string[] {
   const out = new Set<string>();
   const icons = (o: unknown) => { if (o && typeof o === 'object') for (const v of Object.values(o)) if (typeof v === 'string') out.add(v); };
@@ -31,5 +31,11 @@ export function referencedFiles(m: Manifest): string[] {
   if (action) { icons(action.default_icon); if (typeof action.default_popup === 'string') out.add(action.default_popup); }
   if (side && typeof side.default_path === 'string') out.add(side.default_path);
   if (sidebar) { icons(sidebar.default_icon); if (typeof sidebar.default_panel === 'string') out.add(sidebar.default_panel); }
+  const bg = obj('background');
+  if (bg) {
+    if (typeof bg.service_worker === 'string') out.add(bg.service_worker);
+    if (Array.isArray(bg.scripts)) for (const f of bg.scripts) if (typeof f === 'string') out.add(f);
+  }
+  if (typeof m.default_locale === 'string') out.add(`_locales/${m.default_locale}/messages.json`);
   return [...out];
 }

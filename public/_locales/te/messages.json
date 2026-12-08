@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR జనరేటర్ & స్కానర్",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "స్టైలిష్ QR కోడ్ జనరేటర్ & స్కానర్: చుక్కలు, మూలలు, లోగో, బ్యాక్‌గ్రౌండ్, ఫ్రేమ్. పాప్-అప్, సైడ్ ప్యానెల్, పూర్తి పేజీ.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

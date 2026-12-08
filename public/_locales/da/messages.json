@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR-generator og -scanner",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Flot QR-kodegenerator og -scanner: prikker, hjørner, logo, baggrunde, rammer. Pop op-vindue, sidepanel og hel side.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — สร้างและสแกนคิวอาร์โค้ด",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "สร้างและสแกนคิวอาร์โค้ดอย่างมีสไตล์: ปรับจุด มุม โลโก้ พื้นหลัง และกรอบ ใช้ได้ทั้งป๊อปอัป แผงด้านข้าง และเต็มหน้า",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

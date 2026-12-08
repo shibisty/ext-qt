@@ -2,13 +2,17 @@
 import { encode, type QRCode } from '../lib/qr-encode';
 import { decode } from '../lib/qr-decode';
 import { render, outerPath, innerPath, esc, PATTERNS, OUTER, INNER, type QRStyle, type OuterShape, type InnerShape, type Pattern } from '../lib/qr-render';
-import { translate, detectLang, type Lang } from '../lib/i18n';
+import { translate, loadDict, type Dict, type Params } from '../lib/i18n';
+import { LOCALES, LOCALE_NAMES, resolveLocale, isRtl, htmlLang, type Locale } from '../lib/locales';
 import { ext, hasExt, sidePanelClose } from './ext';
 import {
   createDefault, PRESETS, STORAGE_KEY, fill, merge, clone, getP, setP, applyPreset, pushHistory,
   type AppState, type Theme, type Tab,
 } from './state';
 import { kindOf, wifiOf, contrastWarn, fileStamp } from './scan-utils';
+import { applyA11y } from './a11y';
+import { startTour, type TourStep } from './tour';
+import { getOnboarding, setOnboarding, shouldWelcome } from './onboarding';
 
 type View = 'popup' | 'sidebar' | 'page';
 interface Saved { by: string; t: number; state: AppState }
@@ -20,7 +24,7 @@ const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = docu
 const errText = (e: unknown) => String((e as Error)?.message || e);
 
 /* ---------- state ---------- */
-const DEFAULT = createDefault(detectLang(navigator.language));
+const DEFAULT = createDefault();
 let state: AppState = clone(DEFAULT);
 
 /* ---------- storage ---------- */
@@ -45,20 +49,50 @@ function persist(): void { clearTimeout(saveT); saveT = setTimeout(persistNow, 1
 if (hasExt && ext!.storage.onChanged) ext!.storage.onChanged.addListener(ch => {
   const c = ch[STORAGE_KEY], nv = c?.newValue as Saved | undefined;
   if (!nv || nv.by === ME) return;
-  state = merge(DEFAULT, nv.state); applyAll();
+  state = merge(DEFAULT, nv.state); void applyAll();
 });
 
 /* ---------- i18n / theme ---------- */
-const t = (k: string) => translate(state.lang, k);
+let dict: Dict = {};
+let locale: Locale = 'en';
+const t = (k: string, p?: Params) => translate(dict, k, p);
+const currentLocale = (): Locale => (state.lang === 'auto' ? resolveLocale(navigator.language) : state.lang);
+
+/** Load the dictionary for the chosen language (once per change) and set <html lang/dir>. */
+async function ensureLang(): Promise<void> {
+  const want = currentLocale();
+  if (want !== locale || !Object.keys(dict).length) {
+    const d = await loadDict(want);
+    if (want !== currentLocale()) return; // the user picked another language while this one loaded
+    dict = d; locale = want;
+  }
+  document.documentElement.lang = htmlLang(locale);
+  document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
+}
+
+const setLabel = (e: Element, text: string) => { e.setAttribute('aria-label', text); };
+/** Theme button icons (inline SVG renders the same on every OS, unlike ◐ ☀ ☾ glyphs). */
+const THEME_ICONS: Record<Theme, string> = {
+  auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></svg>',
+};
 function applyI18n(): void {
-  document.documentElement.lang = state.lang;
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n!); });
   $$<HTMLInputElement>('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh!); });
   $$('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle!); });
-  $('#btnLang').textContent = state.lang.toUpperCase(); $('#btnLang').title = t('lang');
-  $('#btnTheme').textContent = ({ auto: '◐', light: '☀', dark: '☾' } as const)[state.theme]; $('#btnTheme').title = t('theme_' + state.theme);
+  $$('[data-i18n-aria]').forEach(e => setLabel(e, t(e.dataset.i18nAria!)));
+  const btnLang = $('#btnLang');
+  btnLang.textContent = locale.split('_')[0].toUpperCase(); btnLang.title = t('lang'); setLabel(btnLang, `${t('lang')}: ${LOCALE_NAMES[locale]}`);
+  const btnTheme = $('#btnTheme'), themeText = `${t('theme')}: ${t('theme_' + state.theme)}`;
+  btnTheme.innerHTML = THEME_ICONS[state.theme]; btnTheme.title = themeText; setLabel(btnTheme, themeText);
+  $$('[data-grid] button').forEach(b => { b.title = t('shp_' + b.dataset.val); setLabel(b, b.title); });
+  $$('[data-preset]').forEach(b => { b.title = t('preset_' + PRESETS[+b.dataset.preset!].id); setLabel(b, b.title); });
+  const auto = $('#langSel').querySelector('option[value="auto"]'); if (auto) auto.textContent = t('langAuto');
+  renderDialogMode();
 }
 function applyTheme(): void {
+  // the theme is also bound in the settings dialog, so this runs on every state change
   if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.dataset.theme = state.theme;
 }
@@ -72,12 +106,20 @@ function toast(msg: string): void {
 function fillHTML(p: string, types: string[]): string {
   return `<div class="fill" data-fillpath="${p}">
   <select data-bind="${p}.type">${types.map(x => `<option value="${x}" data-i18n="fill_${x}"></option>`).join('')}</select>
-  <div class="fx solid"><input type="color" data-bind="${p}.color"><input type="text" class="hex" maxlength="7" data-bind="${p}.color"></div>
-  <div class="fx gradient"><select data-bind="${p}.grad"><option value="linear" data-i18n="linear"></option><option value="radial" data-i18n="radial"></option></select>
-    <input type="color" data-bind="${p}.c1"><input type="color" data-bind="${p}.c2"><label class="rng"><span data-i18n="angle"></span><input type="range" min="0" max="360" step="5" data-bind="${p}.angle"></label></div>
-  <div class="fx image"><label class="btn"><span data-i18n="upload"></span><input type="file" accept="image/*" hidden data-file="${p}.img"></label><img class="thumb" data-src="${p}.img"><button class="btn ghost" data-clear="${p}.img">✕</button></div></div>`;
+  <div class="fx solid"><input type="color" data-bind="${p}.color" data-i18n-aria="color"><input type="text" class="hex" dir="ltr" maxlength="7" data-bind="${p}.color" data-i18n-aria="hexColor"></div>
+  <div class="fx gradient"><select data-bind="${p}.grad" data-i18n-aria="fill_gradient"><option value="linear" data-i18n="linear"></option><option value="radial" data-i18n="radial"></option></select>
+    <input type="color" data-bind="${p}.c1" data-i18n-aria="gradStart" data-i18n-title="gradStart"><input type="color" data-bind="${p}.c2" data-i18n-aria="gradEnd" data-i18n-title="gradEnd"><label class="rng"><span data-i18n="angle"></span><input type="range" min="0" max="360" step="5" data-bind="${p}.angle"></label></div>
+  <div class="fx image"><label class="btn"><span data-i18n="upload"></span><input type="file" accept="image/*" class="vh" data-file="${p}.img"></label><img class="thumb" data-src="${p}.img" alt=""><button type="button" class="btn ghost" data-clear="${p}.img" data-i18n-aria="remove" data-i18n-title="remove">✕</button></div></div>`;
 }
 $$('[data-fill]').forEach(e => { e.outerHTML = fillHTML(e.dataset.fill!, e.dataset.types!.split(',')); });
+
+// "<div class=lbl><span>Caption</span><control-group>" is not a <label>: wire the caption up for screen readers.
+$$('div.lbl > span[data-i18n]').forEach((caption, i) => {
+  const group = caption.nextElementSibling as HTMLElement | null; if (!group) return;
+  caption.id ||= `cap${i}`;
+  group.setAttribute('role', 'group'); group.setAttribute('aria-labelledby', caption.id);
+  group.querySelector(':scope > select')?.setAttribute('aria-labelledby', caption.id);
+});
 
 const SAMPLE = encode('QR Studio', { ecl: 'L' });
 const thumbStyle = (o: Partial<QRStyle>): QRStyle => Object.assign({
@@ -91,13 +133,17 @@ function cornerThumb(kind: 'outer' | 'inner', val: string): string {
 $$('[data-grid]').forEach(g => {
   const p = g.dataset.grid!, kind = p.split('.')[1] as 'pattern' | 'outer' | 'inner';
   const list: readonly string[] = { pattern: PATTERNS, outer: OUTER, inner: INNER }[kind];
-  g.innerHTML = list.map(v => `<button data-val="${v}" type="button">${kind === 'pattern' ? render(SAMPLE, thumbStyle({ pattern: v as Pattern })).svg : cornerThumb(kind, v)}</button>`).join('');
+  g.innerHTML = list.map(v => `<button data-val="${v}" type="button" aria-pressed="false">${kind === 'pattern' ? render(SAMPLE, thumbStyle({ pattern: v as Pattern })).svg : cornerThumb(kind, v)}</button>`).join('');
 });
 const presetBase = thumbStyle({
   data: fill({}), cOuter: fill({ type: 'inherit' }), cInner: fill({ type: 'inherit' }), bg: fill({ color: '#ffffff' }), quiet: 1,
   frame: { style: 'none', color: '#000', text: '', textColor: '#fff', width: 1 },
 });
-$('#presets').innerHTML = PRESETS.map((p, i) => `<button data-preset="${i}" type="button" title="${esc(p.n)}">${render(SAMPLE, merge(presetBase, p.s)).svg}</button>`).join('');
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button data-preset="${i}" type="button">${render(SAMPLE, merge(presetBase, p.s)).svg}</button>`).join('');
+$$('[data-grid] svg, #presets svg').forEach(svg => svg.setAttribute('aria-hidden', 'true'));
+$('#langSel').innerHTML = `<option value="auto"></option>` + [...LOCALES]
+  .sort((a, b) => LOCALE_NAMES[a].localeCompare(LOCALE_NAMES[b]))
+  .map(l => `<option value="${l}" lang="${htmlLang(l)}">${esc(LOCALE_NAMES[l])}</option>`).join('');
 
 /* ---------- sync UI from state ---------- */
 function showIf(expr: string): boolean {
@@ -111,15 +157,25 @@ function syncUI(): void {
     else if (document.activeElement !== el && String(el.value) !== String(v)) el.value = String(v);
   });
   $$('.fill').forEach(f => { f.dataset.type = String(getP(state, f.dataset.fillpath + '.type')); });
-  $$('[data-grid]').forEach(g => $$('button', g).forEach(b => b.classList.toggle('on', b.dataset.val === getP(state, g.dataset.grid!))));
+  $$('[data-grid]').forEach(g => $$('button', g).forEach(b => {
+    const on = b.dataset.val === getP(state, g.dataset.grid!);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  }));
   $$<HTMLImageElement>('img[data-src]').forEach(i => { const v = getP(state, i.dataset.src!) as string; if (v) i.src = v; else i.removeAttribute('src'); });
   $$('[data-showif]').forEach(e => { e.hidden = !showIf(e.dataset.showif!); });
-  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  $$('.tabs button').forEach(b => {
+    const on = b.dataset.tab === state.tab;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+  });
+  $<HTMLSelectElement>('#langSel').value = state.lang;
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + state.tab));
 }
-function applyAll(): void { applyTheme(); applyI18n(); syncUI(); renderPreview(); renderScan(); }
+async function applyAll(): Promise<void> {
+  await ensureLang();
+  applyTheme(); applyA11y(state.a11y); applyI18n(); syncUI(); renderPreview(); renderScan();
+}
 let rT: ReturnType<typeof setTimeout> | undefined;
-function changed(): void { syncUI(); clearTimeout(rT); rT = setTimeout(renderPreview, 30); persist(); }
+function changed(): void { applyTheme(); applyA11y(state.a11y); syncUI(); clearTimeout(rT); rT = setTimeout(renderPreview, 30); persist(); }
 
 document.addEventListener('input', e => {
   const el = e.target as HTMLInputElement, p = el.dataset && el.dataset.bind; if (!p) return;
@@ -169,20 +225,36 @@ function readImage(file: File, max: number): Promise<string> {
   });
 }
 const NEXT_THEME: Record<Theme, Theme> = { auto: 'light', light: 'dark', dark: 'auto' };
-$('#btnTheme').onclick = () => { state.theme = NEXT_THEME[state.theme]; applyTheme(); applyI18n(); persist(); };
-$('#btnLang').onclick = () => { state.lang = (state.lang === 'ru' ? 'en' : 'ru') as Lang; applyI18n(); renderPreview(); renderScan(); persist(); };
+$('#btnTheme').onclick = () => { state.theme = NEXT_THEME[state.theme]; applyTheme(); applyI18n(); syncUI(); persist(); };
+$('#btnLang').onclick = () => openSettings(false, '#langSel');
+$('#btnA11y').onclick = () => openSettings(false);
+$<HTMLSelectElement>('#langSel').onchange = e => {
+  state.lang = (e.target as HTMLSelectElement).value as AppState['lang'];
+  persist(); void applyAll();
+};
 function setTab(tab: Tab): void { state.tab = tab; if (tab !== 'scan') stopCam(); syncUI(); persist(); }
+// Tabs follow the ARIA tabs pattern: arrow keys move between them (mirrored in right-to-left layouts).
+$('.tabs').addEventListener('keydown', e => {
+  const keys = document.documentElement.dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+  if (!keys.includes(e.key) && e.key !== 'Home' && e.key !== 'End') return;
+  const tabs = $$<HTMLButtonElement>('.tabs [role=tab]'), cur = tabs.findIndex(b => b.dataset.tab === state.tab);
+  const i = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (cur + (e.key === keys[0] ? 1 : -1) + tabs.length) % tabs.length;
+  e.preventDefault(); setTab(tabs[i].dataset.tab as Tab); tabs[i].focus();
+});
 
 /* ---------- generator ---------- */
 let last: { qr: QRCode; w: number; h: number } | null = null;
 function renderPreview(): void {
   const box = $('#preview'), meta = $('#meta'), s = state.style, text = state.text;
-  if (!text) { box.innerHTML = `<div class="msg">${t('empty')}</div>`; meta.textContent = ''; last = null; return; }
+  if (!text) { box.innerHTML = `<div class="msg">${t('empty')}</div>`; setLabel(box, t('empty')); meta.textContent = ''; last = null; return; }
   let qr: QRCode;
   try { qr = encode(text, { ecl: s.logo.img ? 'H' : state.ecl, boost: !s.logo.img }); }
-  catch { box.innerHTML = `<div class="msg">${t('tooLong')}</div>`; meta.textContent = ''; last = null; return; }
+  catch { box.innerHTML = `<div class="msg">${t('tooLong')}</div>`; setLabel(box, t('tooLong')); meta.textContent = ''; last = null; return; }
   const r = render(qr, s);
-  box.innerHTML = r.svg; (box.firstChild as SVGElement).style.setProperty('--ar', String(r.w / r.h));
+  box.innerHTML = r.svg;
+  const svg = box.firstChild as SVGElement;
+  svg.style.setProperty('--ar', String(r.w / r.h)); svg.setAttribute('aria-hidden', 'true');
+  setLabel(box, t('previewLabel', { text: text.length > 200 ? text.slice(0, 200) + '…' : text }));
   last = { qr, w: r.w, h: r.h };
   const warn = contrastWarn(s);
   meta.textContent = `v${qr.version} · ${qr.size}×${qr.size} · ECC ${qr.ecl}` + (s.logo.img && s.logo.size > 0.26 ? ' · ' + t('logoWarn') : '') + (warn ? ' · ' + t(warn) : '');
@@ -245,9 +317,9 @@ function renderScan(): void {
   const lastScan = sc.last;
   if (lastScan) {
     const k = kindOf(lastScan.text), w = k === 'wifi' ? wifiOf(lastScan.text) : null;
-    res.innerHTML = `<div class="card2"><h4><span>${t('result')} <span class="tag">${t('type_' + k)}</span>${lastScan.n > 1 ? ' · ' + lastScan.n + ' ' + t('multi') : ''}</span></h4>
+    res.innerHTML = `<div class="card2"><h4><span>${t('result')} <span class="tag">${t('type_' + k)}</span>${lastScan.n > 1 ? ' · ' + t('multi', { n: lastScan.n }) : ''}</span></h4>
       ${w ? `<div class="kv"><b>${t('ssid')}</b><span>${esc(w.S)}</span><b>${t('password')}</b><span>${esc(w.P)}</span><b>${t('security')}</b><span>${esc(w.T)}</span></div>` : ''}
-      <div class="res" id="resText">${esc(lastScan.text)}</div>
+      <div class="res" id="resText" dir="auto">${esc(lastScan.text)}</div>
       <div class="row" style="margin-top:8px"><button class="btn pri" id="rCopy">${t('copyText')}</button>${k === 'url' ? `<button class="btn" id="rOpen">${t('openLink')}</button>` : ''}<button class="btn" id="rGen">${t('toGen')}</button></div>
       ${sc.thumb ? `<img class="sthumb" src="${esc(sc.thumb)}" alt="">` : ''}</div>`;
     $('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText(lastScan.text); toast(t('copied')); } catch (e) { toast(String(e)); } };
@@ -256,7 +328,7 @@ function renderScan(): void {
     $('#rGen').onclick = () => { state.text = lastScan.text; setTab('gen'); changed(); };
   } else res.innerHTML = '';
   hist.innerHTML = `<div class="card2"><h4><span>${t('history')}</span>${sc.history.length ? `<button class="btn ghost" id="hClear">${t('clear')}</button>` : ''}</h4>
-    ${sc.history.length ? `<div class="hist">${sc.history.map((h, i) => `<div data-h="${i}"><span>${esc(h.text)}</span><button class="btn ghost" data-hd="${i}" title="${t('remove')}">✕</button></div>`).join('')}</div>` : `<div class="hint">${t('noHistory')}</div>`}</div>`;
+    ${sc.history.length ? `<div class="hist">${sc.history.map((h, i) => `<div data-h="${i}"><button type="button" class="hrow" dir="auto">${esc(h.text)}</button><button type="button" class="btn ghost" data-hd="${i}" title="${t('remove')}" aria-label="${t('remove')}">✕</button></div>`).join('')}</div>` : `<div class="hint">${t('noHistory')}</div>`}</div>`;
   const hc = document.querySelector<HTMLElement>('#hClear');
   if (hc) hc.onclick = () => { sc.history = []; sc.last = null; sc.thumb = ''; persist(); renderScan(); };
   $$('[data-h]', hist).forEach(d => d.onclick = e => {
@@ -290,6 +362,9 @@ document.addEventListener('paste', e => {
   for (const it of e.clipboardData.items) if (it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) void scanBlob(f); e.preventDefault(); break; }
 });
 const drop = $('#drop');
+// The drop zone doubles as a button that opens the file picker (mouse and keyboard).
+drop.onclick = () => $('#imgFile').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#imgFile').click(); } };
 (['dragenter', 'dragover'] as const).forEach(ev => document.addEventListener(ev, e => { if (state.tab === 'scan') { e.preventDefault(); drop.classList.add('over'); } }));
 (['dragleave', 'drop'] as const).forEach(ev => document.addEventListener(ev, e => {
   drop.classList.remove('over');
@@ -382,10 +457,70 @@ $$<HTMLButtonElement>('[data-goto]').forEach(b => {
 window.addEventListener('pagehide', () => { persistNow(); stopCam(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) persistNow(); });
 
+/* ---------- settings dialog / first-run welcome ---------- */
+const dlg = $<HTMLDialogElement>('#dlgSettings');
+let welcomeMode = false;
+/** Same dialog, two faces: "Settings" (Tour / Done) and, after installation, "Welcome" (Skip / Take the tour). */
+function renderDialogMode(): void {
+  $('#dlgTitle').textContent = t(welcomeMode ? 'welcomeTitle' : 'settings');
+  $('#dlgIntro').hidden = !welcomeMode;
+  const done = $('#dlgDone'), tour = $('#dlgTour');
+  done.textContent = t(welcomeMode ? 'skip' : 'done');
+  done.classList.toggle('pri', !welcomeMode); tour.classList.toggle('pri', welcomeMode);
+}
+function openSettings(welcome: boolean, focus?: string): void {
+  welcomeMode = welcome;
+  renderDialogMode(); syncUI();
+  if (!dlg.open) {
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  (focus ? $(focus) : dlg.querySelector<HTMLElement>('select'))?.focus();
+}
+function onDialogClosed(): void {
+  if (!welcomeMode) return;
+  welcomeMode = false;
+  void setOnboarding('done');
+}
+function closeSettings(): void {
+  if (!dlg.open) return;
+  if (typeof dlg.close === 'function') dlg.close(); // fires "close"
+  else { dlg.removeAttribute('open'); onDialogClosed(); }
+}
+dlg.addEventListener('close', onDialogClosed);
+dlg.querySelectorAll<HTMLButtonElement>('button[value]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); closeSettings(); }));
+$('#dlgTour').onclick = () => { closeSettings(); startAppTour(); };
+
+/* ---------- guided tour ---------- */
+function startAppTour(): void {
+  const startTab = state.tab;
+  const onGen = () => { if (state.tab !== 'gen') setTab('gen'); };
+  const step = (target: TourStep['target'], key: string, before: () => void = onGen): TourStep =>
+    ({ target, title: t(key + 'T'), text: t(key), before });
+  startTour({
+    steps: [
+      step('#text', 'tourContent'),
+      step('#presets', 'tourPresets', () => { onGen(); const d = $('#presets').closest('details'); if (d) d.open = true; }),
+      step('#tab-gen details.card:nth-of-type(2)', 'tourStyle'),
+      step('#preview', 'tourPreview'),
+      step('#tab-gen .actions', 'tourExport'),
+      step('.scanbar', 'tourScan', () => { if (state.tab !== 'scan') setTab('scan'); }),
+      step(() => ($$('[data-goto]').some(b => !b.hidden) ? $('.views') : null), 'tourViews'),
+      step('#btnA11y', 'tourSettings'),
+    ],
+    labels: { next: t('tourNext'), back: t('tourBack'), done: t('done'), close: t('close'), stepOf: (n, total) => t('tourStep', { n, total }) },
+    reduceMotion: state.a11y.motion,
+    onEnd: () => { if (state.tab !== startTab) setTab(startTab); },
+  });
+}
+
 /* ---------- init ---------- */
 void (async () => {
   await loadState();
   if (location.hash === '#cam') state.tab = 'scan';
-  applyAll();
+  await applyAll();
   if (location.hash === '#cam') void startCam();
+  if (shouldWelcome(await getOnboarding(), location.search)) {
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+    openSettings(true);
+  }
 })();

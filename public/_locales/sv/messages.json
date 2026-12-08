@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR-generator och skanner",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Snygg QR-kodgenerator och skanner: punkter, hörn, logotyp, bakgrunder, ramar. Popup-fönster, sidopanel och hel sida.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

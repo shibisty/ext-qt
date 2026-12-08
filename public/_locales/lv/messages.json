@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR ģenerators un skeneris",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stilīgs QR kodu ģenerators un skeneris: punkti, stūri, logotips, foni, rāmji. Uznirstošais logs, sānu panelis un lapa.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — QR コード作成・読み取り",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "おしゃれな QR コードの作成と読み取り。ドット、コーナー、ロゴ、背景、フレームを自由に。ポップアップ、サイドパネル、全画面ページに対応。",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

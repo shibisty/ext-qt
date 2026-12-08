@@ -50,9 +50,73 @@ describe('app (page view)', () => {
     vi.useRealTimers();
     expect($('#preview').textContent).toBe('Enter some content to build a QR code');
   });
-  it('switches language and tabs', () => {
+  it('labels the preview and pickers for screen readers', () => {
+    vi.useFakeTimers();
+    const ta = $<HTMLTextAreaElement>('#text');
+    ta.value = 'hi there'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.advanceTimersByTime(50);
+    vi.useRealTimers();
+    expect($('#preview').getAttribute('aria-label')).toBe('QR code: hi there');
+    expect($('#preview svg').getAttribute('aria-hidden')).toBe('true');
+    const sq = $('[data-grid="style.pattern"] [data-val="dots"]');
+    expect(sq.getAttribute('aria-label')).toBe('Dots');
+    expect(sq.getAttribute('aria-pressed')).toBe('false');
+    expect($('[data-preset="3"]').getAttribute('aria-label')).toBe('Sunset');
+    expect($('#btnA11y').getAttribute('aria-label')).toBe('Settings and accessibility');
+    expect($('[data-tab="gen"]').getAttribute('aria-selected')).toBe('true');
+    expect($('[data-tab="scan"]').tabIndex).toBe(-1);
+    // the image upload inputs are focusable (visually hidden, not [hidden])
+    document.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(i => expect(i.hidden).toBe(false));
+  });
+  it('moves between tabs with the arrow keys', () => {
+    $('[data-tab="gen"]').focus();
+    $('.tabs').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect($('#tab-scan').classList.contains('on')).toBe(true);
+    expect(document.activeElement).toBe($('[data-tab="scan"]'));
+    $('.tabs').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect($('#tab-gen').classList.contains('on')).toBe(true);
+  });
+  it('opens settings from the language button and applies accessibility switches at once', () => {
     $('#btnLang').click();
-    expect($('[data-tab="gen"]').textContent).toBe('Генерация');
+    const dlg = $<HTMLDialogElement>('#dlgSettings');
+    expect(dlg.open).toBe(true);
+    expect($('#dlgTitle').textContent).toBe('Settings');
+    expect($('#dlgIntro').hidden).toBe(true);
+    expect(document.activeElement).toBe($('#langSel'));
+    expect($('#langSel').querySelectorAll('option')).toHaveLength(53); // auto + 52 languages
+    const contrast = $<HTMLInputElement>('[data-bind="a11y.contrast"]');
+    contrast.checked = true; contrast.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.documentElement.dataset.contrast).toBe('1');
+    const size = $<HTMLSelectElement>('[data-bind="a11y.text"]');
+    size.value = '1.3'; size.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.documentElement.style.getPropertyValue('--fs')).toBe('1.3');
+  });
+  it('switches language from the settings dialog (lazy-loaded dictionary)', async () => {
+    const sel = $<HTMLSelectElement>('#langSel');
+    sel.value = 'ru'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect($('[data-tab="gen"]').textContent).toBe('Генерация'));
+    expect(document.documentElement.lang).toBe('ru');
+    expect($('#dlgTitle').textContent).toBe('Настройки');
+    expect($('#btnLang').textContent).toBe('RU');
+    sel.value = 'ar'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
+    sel.value = 'ru'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect(document.documentElement.dir).toBe('ltr'));
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('qrstudio.v1')!).state.lang).toBe('ru'));
+  });
+  it('starts the tour from settings; steps that need the extension are skipped', () => {
+    $('#dlgTour').click();
+    expect($<HTMLDialogElement>('#dlgSettings').open).toBe(false);
+    expect(document.querySelector('.tour')).not.toBeNull();
+    expect($('.tour-step').textContent).toBe('Шаг 1 из 7'); // no view switcher outside the extension
+    expect($('#tourTitle').textContent).toBe('Что закодировать');
+    for (let i = 0; i < 5; i++) $('.tour-next').click();
+    expect($('#tab-scan').classList.contains('on')).toBe(true); // the scan step switched tabs
+    $('.tour-next').click(); $('.tour-next').click();
+    expect(document.querySelector('.tour')).toBeNull();
+    expect($('#tab-gen').classList.contains('on')).toBe(true); // back where it started
+  });
+  it('switches tabs', () => {
     $<HTMLButtonElement>('[data-tab="scan"]').click();
     expect($('#tab-scan').classList.contains('on')).toBe(true);
     expect($('#scanHist').textContent).toContain('Пока ничего не сканировали');

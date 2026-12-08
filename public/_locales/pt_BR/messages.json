@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — gerador e leitor de QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Gerador e leitor de QR code com estilo: pontos, cantos, logo, fundos e molduras. Pop-up, painel lateral e página inteira.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

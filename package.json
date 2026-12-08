@@ -1,6 +1,6 @@
 {
   "name": "qr-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "QR code generator & scanner browser extension (Chrome + Firefox from one source)",
@@ -16,9 +16,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "e2e": "npm run build:chrome && playwright test",
+    "screenshots": "npm run build:chrome && node scripts/screenshots.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/chrome": "^0.3.7",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.0",

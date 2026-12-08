@@ -6,7 +6,7 @@
     }
   },
   "sidebar_action": {
-    "default_title": "QR Studio",
+    "default_title": "__MSG_actionTitle__",
     "default_panel": "sidebar.html",
     "default_icon": {
       "16": "icons/16.png",
@@ -22,5 +22,10 @@
     "activeTab",
     "tabs",
     "clipboardWrite"
-  ]
+  ],
+  "background": {
+    "scripts": [
+      "assets/background.js"
+    ]
+  }
 }

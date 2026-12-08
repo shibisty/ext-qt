@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDefault, merge, getP, setP, clone, applyPreset, pushHistory, PRESETS, HISTORY_LIMIT, fill } from '../src/app/state';
+import { createDefault, defaultA11y, merge, getP, setP, clone, applyPreset, pushHistory, PRESETS, HISTORY_LIMIT, fill } from '../src/app/state';
 
 describe('merge', () => {
   it('deep-merges objects and keeps defaults for missing keys', () => {
@@ -40,9 +40,22 @@ describe('getP / setP', () => {
 });
 
 describe('createDefault', () => {
-  it('uses the given language', () => {
+  it('uses the given language, "auto" by default', () => {
     expect(createDefault('ru').lang).toBe('ru');
-    expect(createDefault().lang).toBe('en');
+    expect(createDefault().lang).toBe('auto');
+  });
+  it('takes accessibility defaults from the OS media queries', () => {
+    const none = defaultA11y(() => false);
+    expect(none).toEqual({ text: 1, contrast: false, motion: false, font: false, focus: false, targets: false });
+    const all = defaultA11y(q => q.includes('reduced-motion') || q.includes('prefers-contrast'));
+    expect(all.motion).toBe(true);
+    expect(all.contrast).toBe(true);
+    expect(defaultA11y(q => q.includes('forced-colors')).contrast).toBe(true);
+  });
+  it('keeps saved accessibility settings and fills in missing ones', () => {
+    const s = merge(createDefault('auto', defaultA11y(() => false)), { a11y: { text: 1.3 } });
+    expect(s.a11y.text).toBe(1.3);
+    expect(s.a11y.focus).toBe(false);
   });
   it('returns independent objects', () => {
     const a = createDefault(), b = createDefault();
@@ -58,7 +71,7 @@ describe('applyPreset', () => {
   it('keeps the logo and margin but resets other style fields', () => {
     const cur = createDefault().style;
     cur.logo.img = 'data:x'; cur.quiet = 5; cur.gap = 0.3; cur.frame.style = 'top';
-    const s = applyPreset(cur, PRESETS.find(p => p.n === 'Classic')!.s);
+    const s = applyPreset(cur, PRESETS.find(p => p.id === 'classic')!.s);
     expect(s.logo.img).toBe('data:x');
     expect(s.quiet).toBe(5);
     expect(s.gap).toBe(0);

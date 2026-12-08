@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { kindOf, wifiOf, lum, contrastWarn, contrastRatio, fileStamp, CONTENT_KINDS } from '../src/app/scan-utils';
 import { fill } from '../src/app/state';
-import { I18N } from '../src/lib/i18n';
+import { en } from '../src/lib/i18n';
+import ru from '../src/locales/ru.json';
 
 describe('kindOf', () => {
   it.each([
@@ -9,8 +10,8 @@ describe('kindOf', () => {
     ['TEL:+123', 'tel'], ['sms:+1', 'sms'], ['geo:1,2', 'geo'], ['BEGIN:VCARD\nEND:VCARD', 'vcard'],
     ['john.doe+x@mail.example.org', 'email'], ['just text', 'text'], ['ftp://x', 'text'],
   ])('%j -> %s', (s, k) => expect(kindOf(s)).toBe(k));
-  it('every kind has a label in every language', () => {
-    for (const k of CONTENT_KINDS) for (const lang of Object.values(I18N)) expect((lang as Record<string, string>)['type_' + k]).toBeTruthy();
+  it('every kind has a label (en, ru; other languages are covered by i18n.test)', () => {
+    for (const k of CONTENT_KINDS) for (const dict of [en, ru] as Record<string, string>[]) expect(dict['type_' + k]).toBeTruthy();
   });
 });
 

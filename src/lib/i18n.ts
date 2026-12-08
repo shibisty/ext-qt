@@ -1,8 +1,10 @@
-/* UI strings. `en` is the reference; every other language must define the same keys (checked by tsc). */
+/* UI strings. `en` is the reference dictionary bundled with the app; every other language lives in
+   src/locales/<code>.json, is loaded on demand and must have exactly the same keys (checked by tests). */
+import { type Locale } from './locales';
 
-const en = {
+export const en = {
   tabGen: 'Generate', tabScan: 'Scan', viewPopup: 'Popup', viewSidebar: 'Sidebar', viewPage: 'Full page',
-  theme_auto: 'Theme: auto', theme_light: 'Theme: light', theme_dark: 'Theme: dark', lang: 'Language',
+  theme: 'Theme', theme_auto: 'Auto', theme_light: 'Light', theme_dark: 'Dark', lang: 'Language', langAuto: 'Automatic (browser language)',
   content: 'Content', contentPh: 'Text, link, Wi-Fi, anything…', useTab: 'Current tab URL', noTabUrl: 'Could not read the tab URL',
   presets: 'Style presets', secDots: 'Dots', secCorners: 'Corners', secLogo: 'Logo', secBg: 'Background', secFrame: 'Border & frame', secAdv: 'Advanced',
   pattern: 'Dot shape', spacing: 'Dot spacing', dotsFill: 'Dots fill (small)', cornerOuter: 'Corner frame shape', cornerInner: 'Corner center shape',
@@ -22,47 +24,57 @@ const en = {
   camDenied: 'Camera access was blocked. Popups and side panels often cannot ask for it — grant it once on the full page.', camErr: 'Could not start the camera', openInPage: 'Open full page', camSelect: 'Camera',
   tabShotFail: 'Could not capture the tab. Click the extension icon on that tab first.', switchFail: 'Could not switch the view here',
   type_url: 'Link', type_wifi: 'Wi-Fi', type_mailto: 'Email', type_tel: 'Phone', type_sms: 'SMS', type_geo: 'Location', type_vcard: 'Contact', type_email: 'Email', type_text: 'Text',
-  lowContrast: 'Low contrast — may not scan', checkScan: 'Image fill — test scanning', ssid: 'Network', password: 'Password', security: 'Security', remove: 'Remove', multi: 'codes found'
+  lowContrast: 'Low contrast — may not scan', checkScan: 'Image fill — test scanning', ssid: 'Network', password: 'Password', security: 'Security', remove: 'Remove', multi: 'Codes found: {n}',
+
+  // settings, accessibility, first-run welcome
+  settings: 'Settings', settingsBtn: 'Settings and accessibility',
+  welcomeTitle: 'Welcome to QR Studio', welcomeText: 'Pick a language and how the interface should look. You can change this later with the ⚙ button.',
+  a11y: 'Accessibility', a11yText: 'Text size', a11yContrast: 'High contrast', a11yMotion: 'Reduce motion', a11yFont: 'Easy-to-read font',
+  a11yFocus: 'Strong focus outline', a11yTargets: 'Larger buttons',
+  tourStart: 'Take the tour', skip: 'Skip', done: 'Done', close: 'Close',
+
+  // guided tour
+  tourNext: 'Next', tourBack: 'Back', tourStep: 'Step {n} of {total}',
+  tourContentT: 'What to encode', tourContent: 'Type text, a link, Wi-Fi details or anything else. The “Current tab URL” button fills in the page you are on.',
+  tourPresetsT: 'Style presets', tourPresets: 'Start from a ready-made look. Your logo and margin stay as they are.',
+  tourStyleT: 'Fine-tune the style', tourStyle: 'Open these sections to change dot and corner shapes, colors and gradients, add a logo, background or frame.',
+  tourPreviewT: 'Live preview', tourPreview: 'The code updates as you type. Below it: QR version, size and error-correction level, plus warnings if it may not scan.',
+  tourExportT: 'Save or copy', tourExport: 'Download PNG or SVG in the chosen size, or copy the image to the clipboard.',
+  tourScanT: 'Scan codes', tourScan: 'Read a QR code with the camera, from an image file, a pasted or dropped picture, or a screenshot of the current tab.',
+  tourViewsT: 'Popup, sidebar or page', tourViews: 'Open the same tool as a popup, in the browser sidebar or as a full page. Your work moves with you.',
+  tourSettingsT: 'Settings', tourSettings: 'Change language, theme and accessibility here, or replay this tour.',
+
+  // names of dot and corner shapes, preset names
+  shp_square: 'Square', shp_rounded: 'Rounded', shp_dots: 'Dots', shp_dotsm: 'Small dots', shp_diamond: 'Diamonds', shp_vbars: 'Vertical bars',
+  shp_hbars: 'Horizontal bars', shp_classy: 'Classy', shp_rsm: 'Slightly rounded', shp_circle: 'Circle', shp_leaf: 'Leaf', shp_leafi: 'Leaf (mirrored)', shp_dot: 'Dot',
+  preset_classic: 'Classic', preset_soft: 'Soft', preset_lilac: 'Lilac', preset_sunset: 'Sunset', preset_scanme: 'Scan me', preset_ocean: 'Ocean',
+  preset_bars: 'Bars', preset_neon: 'Neon',
+
+  // labels for screen readers
+  previewLabel: 'QR code: {text}', view: 'View', color: 'Color', gradStart: 'Start color', gradEnd: 'End color', hexColor: 'Hex color code'
 };
 
 export type I18nKey = keyof typeof en;
+export type Dict = Partial<Record<I18nKey, string>>;
+export type Params = Record<string, string | number>;
 
-const ru: Record<I18nKey, string> = {
-  tabGen: 'Генерация', tabScan: 'Скан', viewPopup: 'Попап', viewSidebar: 'Сайдбар', viewPage: 'Страница',
-  theme_auto: 'Тема: авто', theme_light: 'Тема: светлая', theme_dark: 'Тема: тёмная', lang: 'Язык',
-  content: 'Содержимое', contentPh: 'Текст, ссылка, Wi-Fi, что угодно…', useTab: 'URL текущей вкладки', noTabUrl: 'Не удалось получить URL вкладки',
-  presets: 'Готовые стили', secDots: 'Точки', secCorners: 'Углы', secLogo: 'Логотип', secBg: 'Фон', secFrame: 'Бордер и рамка', secAdv: 'Дополнительно',
-  pattern: 'Форма точек', spacing: 'Расстояние между точками', dotsFill: 'Заливка точек (маленькие)', cornerOuter: 'Форма рамки угла', cornerInner: 'Форма центра угла',
-  cOuterFill: 'Заливка рамки угла (большие)', cInnerFill: 'Заливка центра угла (большие)', bgFill: 'Заливка за точками', bgRadius: 'Скругление',
-  quiet: 'Поля (модули)', ecl: 'Коррекция ошибок', eclHint: 'С логотипом автоматически включается уровень H.', outSize: 'Размер экспорта',
-  dlPng: 'PNG', dlSvg: 'SVG', copyImg: 'Копировать', copied: 'Скопировано', saved: 'Сохранено',
-  fill_solid: 'Цвет', fill_gradient: 'Градиент', fill_image: 'Картинка', fill_inherit: 'Как у точек', fill_none: 'Прозрачный',
-  linear: 'Линейный', radial: 'Радиальный', angle: 'Угол', upload: 'Загрузить…',
-  logoUpload: 'Выбрать логотип', logoRemove: 'Убрать', logoSize: 'Размер логотипа', logoMargin: 'Отступ', logoShape: 'Форма логотипа', logoBack: 'Подложка под логотипом', logoBackColor: 'Цвет подложки', logoClear: 'Убрать точки под логотипом',
-  shape_square: 'Квадрат', shape_rounded: 'Скруглённый', shape_circle: 'Круг',
-  frame_none: 'Нет', frame_border: 'Бордер', frame_rounded: 'Скруглённый бордер', frame_bottom: 'Подпись снизу', frame_top: 'Подпись сверху', frame_bubble: 'Выноска',
-  frameColor: 'Цвет рамки', frameText: 'Текст подписи', frameTextColor: 'Цвет текста', frameWidth: 'Толщина рамки', customFrame: 'Своя рамка / фон (картинка)', customPad: 'Отступ вокруг кода',
-  empty: 'Введите содержимое, чтобы построить QR-код', tooLong: 'Слишком много данных для QR-кода', logoWarn: 'Большой логотип может мешать сканированию — проверьте',
-  scanCamera: 'Камера', scanStop: 'Стоп', scanImage: 'Картинка', scanTab: 'Скриншот вкладки', scanDrop: 'Перетащите, вставьте (Ctrl+V) или выберите картинку с QR-кодом',
-  scanning: 'Ищу QR-код…', notFound: 'На картинке QR-код не найден', result: 'Результат', copyText: 'Копировать', openLink: 'Открыть ссылку', toGen: 'В генератор',
-  history: 'История', clear: 'Очистить', noHistory: 'Пока ничего не сканировали',
-  camDenied: 'Доступ к камере заблокирован. В попапе и сайдбаре его часто нельзя запросить — разрешите один раз на полной странице.', camErr: 'Не удалось запустить камеру', openInPage: 'Открыть страницу', camSelect: 'Камера',
-  tabShotFail: 'Не удалось сделать скриншот. Сначала нажмите на иконку расширения на нужной вкладке.', switchFail: 'Здесь не удалось переключить вид',
-  type_url: 'Ссылка', type_wifi: 'Wi-Fi', type_mailto: 'Почта', type_tel: 'Телефон', type_sms: 'SMS', type_geo: 'Место', type_vcard: 'Контакт', type_email: 'Почта', type_text: 'Текст',
-  lowContrast: 'Низкий контраст — может не сканироваться', checkScan: 'Картинка в заливке — проверьте скан', ssid: 'Сеть', password: 'Пароль', security: 'Защита', remove: 'Удалить', multi: 'кодов найдено'
-};
-
-export const I18N = { en, ru } satisfies Record<string, Record<I18nKey, string>>;
-export type Lang = keyof typeof I18N;
-export const LANGS = Object.keys(I18N) as Lang[];
-
-export const isLang = (x: unknown): x is Lang => typeof x === 'string' && x in I18N;
-
-/** Translate with fallback to English, then to the key itself. */
-export function translate(lang: string, key: string): string {
-  const table: Partial<Record<string, string>> = isLang(lang) ? I18N[lang] : I18N.en;
-  return table[key] ?? (I18N.en as Partial<Record<string, string>>)[key] ?? key;
+/** Replace `{name}` placeholders; unknown names are left as-is. */
+export function format(s: string, params?: Params): string {
+  return params ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m)) : s;
 }
 
-/** Pick a supported UI language from a BCP-47 tag such as navigator.language. */
-export const detectLang = (tag: string | undefined): Lang => ((tag || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+/** Look up `key` in `dict`, falling back to English, then to the key itself. */
+export function translate(dict: Dict, key: string, params?: Params): string {
+  const s = (dict as Record<string, string | undefined>)[key] ?? (en as Record<string, string | undefined>)[key] ?? key;
+  return format(s, params);
+}
+
+// Vite turns every JSON file into its own lazily loaded chunk, so a popup only downloads the language it shows.
+const loaders = import.meta.glob<Dict>('../locales/*.json', { import: 'default' });
+
+/** Load the dictionary for a locale (English is built in). Falls back to English if the file is missing. */
+export async function loadDict(locale: Locale): Promise<Dict> {
+  if (locale === 'en') return en;
+  const load = loaders[`../locales/${locale}.json`];
+  return load ? await load() : en;
+}

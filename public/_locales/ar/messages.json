@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — منشئ وماسح رموز QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "منشئ وماسح أنيق لرموز QR: نقاط وزوايا وشعار وخلفيات وإطارات. نافذة منبثقة ولوحة جانبية وصفحة كاملة.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

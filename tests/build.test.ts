@@ -49,7 +49,22 @@ describe('manifest', () => {
   it.each(TARGETS)('%s: every referenced icon/page exists in public/ or src/', target => {
     const files = referencedFiles(loadManifest(ROOT, target));
     expect(files.length).toBeGreaterThan(4);
-    for (const f of files) expect(existsSync(join(ROOT, 'public', f)) || existsSync(join(ROOT, 'src', f)), f).toBe(true);
+    // built files map back to their sources: assets/<name>.js <- src/<name>.ts
+    const source = (f: string) => f.replace(/^assets\/(\w+)\.js$/, '$1.ts');
+    for (const f of files) expect(existsSync(join(ROOT, 'public', f)) || existsSync(join(ROOT, 'src', source(f))), f).toBe(true);
+  });
+  it('names and descriptions come from _locales; English is the default', () => {
+    for (const t of TARGETS) {
+      const m = loadManifest(ROOT, t);
+      expect(m.default_locale).toBe('en');
+      expect(m.name).toBe('__MSG_extName__');
+      expect(m.description).toBe('__MSG_extDescription__');
+    }
+    expect((loadManifest(ROOT, 'firefox').sidebar_action as { default_title: string }).default_title).toBe('__MSG_actionTitle__');
+  });
+  it('has a background script that opens the welcome page (service worker in Chrome, event page in Firefox)', () => {
+    expect(loadManifest(ROOT, 'chrome').background).toEqual({ service_worker: 'assets/background.js' });
+    expect(loadManifest(ROOT, 'firefox').background).toEqual({ scripts: ['assets/background.js'] });
   });
   it('both targets share name and version', () => {
     const [c, f] = TARGETS.map(t => loadManifest(ROOT, t));

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — penjana & pengimbas QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Penjana dan pengimbas kod QR yang bergaya: titik, penjuru, logo, latar, bingkai. Tetingkap timbul, panel sisi dan halaman.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "QR Studio — generator i skener QR",
+    "description": "Extension name (store listing, extensions page)"
+  },
+  "extDescription": {
+    "message": "Stilski generator i skener QR kodova: točke, kutovi, logotip, pozadine, okviri. Skočni prozor, bočna ploča i cijela stranica.",
+    "description": "Store description, max 132 characters"
+  },
+  "actionTitle": {
+    "message": "QR Studio",
+    "description": "Toolbar button and sidebar title"
+  }
+}
